@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members · We</title>
+<link rel="icon" href="data:,">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #1b1b1b;
+    --ink-2: #6f6f6f;
+    --ink-3: #a8a8a8;
+    --line: #ececea;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --node: clamp(58px, 8.2vmin, 72px);
+  }
+
+  body {
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(20px, 4.5vw, 52px);
+    background: rgba(255, 255, 255, 0.84);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--line);
+    z-index: 100;
+  }
+  .brand {
+    font-size: 16px; font-weight: 500; letter-spacing: .2em;
+    color: #111; text-decoration: none; padding-right: 2px;
+  }
+  .links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
+  .links a {
+    position: relative; font-size: 14px; letter-spacing: .04em;
+    color: var(--ink-2); text-decoration: none; padding: 3px 0;
+    transition: color .25s ease;
+  }
+  .links a:hover { color: #111; }
+  .links a.active { color: #111; }
+  .links a.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 1px; background: #111;
+  }
+  @media (max-width: 640px) {
+    .nav { height: 58px; }
+    .links { gap: 13px; }
+    .links a { font-size: 12.5px; }
+    .brand { font-size: 14px; letter-spacing: .16em; }
+  }
+
+  /* ---------- page ---------- */
+  .page {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 92px 20px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 4vh, 40px);
+  }
+
+  .eyebrow {
+    font-size: 10.5px;
+    letter-spacing: .34em;
+    text-indent: .34em;
+    color: #c2c2c0;
+  }
+
+  /* ---------- 星环舞台 ---------- */
+  .stage {
+    position: relative;
+    width: min(66vh, 88vw, 540px);
+    aspect-ratio: 1 / 1;
+    flex: 0 0 auto;
+  }
+
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid #ededeb;
+    pointer-events: none;
+  }
+  .ring.r1 { inset: var(--r1, 9%); }
+  .ring.r2 { inset: var(--r2, 20%); border-color: #f3f3f1; }
+  .ring.r3 { inset: var(--r3, 32%); border-color: #f6f6f4; }
+  .ring.dash {
+    inset: var(--rd, 12%);
+    border-style: dashed;
+    border-color: #ececea;
+    animation: spin 120s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .core {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 7px; height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    border-radius: 50%;
+    background: #dbdbd9;
+    box-shadow: 0 0 0 9px rgba(0, 0, 0, .015), 0 0 26px 6px rgba(0, 0, 0, .04);
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: #d8d8d6;
+    pointer-events: none;
+  }
+
+  /* ---------- 成员球 ---------- */
+  .slot {
+    position: absolute;
+    width: var(--node);
+    height: var(--node);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: rise 1s cubic-bezier(.2, .7, .2, 1) forwards;
+  }
+  @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+
+  .node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #e5e5e2;
+    border-radius: 50%;
+    background:
+      radial-gradient(125% 125% at 32% 24%, #ffffff 0%, #fdfdfc 48%, #f6f6f4 100%);
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, .035),
+      0 12px 28px -18px rgba(0, 0, 0, .22);
+    transition: transform .38s cubic-bezier(.2, .7, .2, 1),
+                border-color .3s ease,
+                opacity .35s ease,
+                box-shadow .38s ease;
+  }
+  .node:hover,
+  .node.open {
+    transform: scale(1.1);
+    border-color: #d3d3d0;
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, .045),
+      0 20px 40px -18px rgba(0, 0, 0, .26);
+  }
+
+  /* 悬停时其余球轻微退后 */
+  .stage:has(.node:hover) .node { opacity: .7; }
+  .stage:has(.node:hover) .node:hover { opacity: 1; }
+
+  /* 被悬停/展开的球整体抬到最上层，卡片不被别的球压住 */
+  .slot:hover,
+  .slot:has(.node.open) { z-index: 8; }
+
+  .n-name {
+    font-size: clamp(11.5px, 1.55vmin, 13px);
+    letter-spacing: .1em;
+    text-indent: .1em;
+    white-space: nowrap;
+    color: #2c2c2c;
+  }
+
+  /* ---------- 信息卡 ---------- */
+  .card {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 13px);
+    transform: translateX(-50%);
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 20;
+    width: max-content;
+    min-width: 172px;
+    max-width: 210px;
+    padding: 13px 15px 14px;
+    border: 1px solid #ececea;
+    border-radius: 12px;
+    background: #fff;
+    text-align: left;
+    box-shadow:
+      0 26px 50px -28px rgba(0, 0, 0, .32),
+      0 2px 6px rgba(0, 0, 0, .04);
+  }
+  /* 默认在球上方；vb 下方；sl / sr 向左右侧展开（宽屏用，避开相邻的球） */
+  .card.vb { top: calc(100% + 13px); bottom: auto; }
+  .card.sl {
+    left: auto;
+    right: calc(100% + 14px);
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  .card.sr {
+    left: calc(100% + 14px);
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  /* 窄屏：贴边对齐，避免卡片超出屏幕 */
+  .card.al { left: 0; transform: none; }
+  .card.ar { right: 0; left: auto; transform: none; }
+
+  .card-in {
+    display: block;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .26s ease, transform .3s cubic-bezier(.2, .7, .2, 1);
+  }
+  .node:hover .card,
+  .node:focus-visible .card,
+  .node.open .card { visibility: visible; }
+  .node:hover .card-in,
+  .node:focus-visible .card-in,
+  .node.open .card-in { opacity: 1; transform: none; }
+
+  .c-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 7px;
+  }
+  .c-name {
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: #171717;
+    white-space: nowrap;
+  }
+  .c-pos {
+    font-size: 9.5px;
+    font-style: normal;
+    letter-spacing: .1em;
+    color: #9b9b99;
+    border: 1px solid #ececea;
+    border-radius: 999px;
+    padding: 1px 6px 2px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .c-desc {
+    display: block;
+    font-size: 11.5px;
+    line-height: 1.8;
+    letter-spacing: .04em;
+    color: #7c7c7a;
+    white-space: normal;
+  }
+
+  /* ---------- 注解 ---------- */
+  .note {
+    font-size: 11.5px;
+    line-height: 1.9;
+    letter-spacing: .05em;
+    color: #b4b4b2;
+    text-align: center;
+    max-width: 560px;
+  }
+
+  @media (max-width: 640px) {
+    .page { padding-top: 80px; gap: 22px; }
+    .card { max-width: 184px; padding: 11px 13px 12px; }
+    .c-desc { font-size: 11px; }
+    .note { font-size: 11px; max-width: 330px; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="brand" href="index.html">We</a>
+    <nav class="links">
+      <a href="index.html">Home</a>
+      <a href="members.html" class="active">Members</a>
+      <a href="story.html">Our Story</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="eyebrow">MEMBERS</div>
+
+    <div class="stage" id="stage">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="ring dash"></div>
+      <div class="core"></div>
+    </div>
+
+    <p class="note">注：S即二传、OH即主攻、MB即副攻、OP即接应、Li即自由人</p>
+  </main>
+
+<script>
+(function () {
+  /* 每个人：角度（deg，-90 为正上方顺时针）+ 半径系数（rf，1 为最外圈） */
+  var MEMBERS = [
+    { n: '申笛',   p: 'S',     d: '球感至上的灵魂二传',  deg: -90,   rf: 1.00 },
+    { n: '杨霖一', p: 'OP',    d: '令人安心的坚实后盾',  deg: -32.6, rf: 0.84 },
+    { n: '卢奕旭', p: 'MB',    d: '运动天赋Max的副攻',   deg: 8.9,   rf: 0.99 },
+    { n: '陈泽霈', p: 'OH',    d: '一锤定音的超级王牌',  deg: 63.0,  rf: 0.82 },
+    { n: '陈珮涵', p: 'OH',    d: '进步神速的主攻新星',  deg: 114.0, rf: 0.92 },
+    { n: '徐诺',   p: 'Li/OH', d: '可攻可守的小巨人',    deg: 172.1, rf: 0.75 },
+    { n: '赵梓彤', p: 'OP/S',  d: '心思缜密的强力接应',  deg: 215.6, rf: 0.96 }
+  ];
+
+  var stage = document.getElementById('stage');
+  var slots = [];
+  var opened = null;
+
+  /* 背景碎星 */
+  for (var s = 0; s < 22; s++) {
+    var st = document.createElement('i');
+    var size = Math.random() < 0.28 ? 3 : 2;
+    st.className = 'star';
+    st.style.left = (Math.random() * 100).toFixed(2) + '%';
+    st.style.top = (Math.random() * 100).toFixed(2) + '%';
+    st.style.width = size + 'px';
+    st.style.height = size + 'px';
+    st.style.opacity = (0.2 + Math.random() * 0.45).toFixed(2);
+    stage.appendChild(st);
+  }
+
+  /* 七个成员球 */
+  MEMBERS.forEach(function (m, i) {
+    var slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.style.animationDelay = (0.12 + i * 0.09) + 's';
+
+    var card = document.createElement('span');
+    card.className = 'card';
+
+    var inner = document.createElement('span');
+    inner.className = 'card-in';
+    inner.innerHTML =
+      '<span class="c-top"><span class="c-name">' + m.n + '</span>' +
+      '<i class="c-pos">' + m.p + '</i></span>' +
+      '<span class="c-desc">' + m.d + '</span>';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'node';
+    btn.setAttribute('aria-label', m.n + '（' + m.p + '）' + m.d);
+    btn.innerHTML = '<span class="n-name">' + m.n + '</span>';
+    btn.appendChild(card);
+    card.appendChild(inner);
+
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (opened && opened !== btn) {
+        opened.classList.remove('open');
+        opened.parentNode.style.zIndex = '';
+      }
+      btn.classList.toggle('open');
+      var isOpen = btn.classList.contains('open');
+      slot.style.zIndex = isOpen ? 8 : '';
+      opened = isOpen ? btn : null;
+    });
+
+    slot.appendChild(btn);
+    stage.appendChild(slot);
+    slots.push({ el: slot, card: card, m: m });
+  });
+
+  /* 按舞台尺寸布局：球落在光环内侧的不同半径上，且不出界 */
+  function layout() {
+    var w = stage.clientWidth;
+    if (!w) return;
+    var n = slots[0].el.offsetWidth || 64;
+    var maxR = (w / 2 - n / 2 - 12) / w * 100;
+    var R = Math.min(40, maxR);
+
+    stage.style.setProperty('--r1', (50 - R) + '%');
+    stage.style.setProperty('--r2', (50 - R * 0.68) + '%');
+    stage.style.setProperty('--r3', (50 - R * 0.36) + '%');
+    stage.style.setProperty('--rd', (50 - R * 0.88) + '%');
+
+    slots.forEach(function (s, i) {
+      var rad = s.m.deg * Math.PI / 180;
+      var r = R * s.m.rf;
+      var x = 50 + r * Math.cos(rad);
+      var y = 50 + r * Math.sin(rad);
+
+      s.el.style.left = x.toFixed(2) + '%';
+      s.el.style.top = y.toFixed(2) + '%';
+
+      /* 卡片朝球的"外侧"展开：竖向的球上/下，横向的球左右侧；窄屏只在上下并靠边对齐 */
+      var sin = Math.sin(rad), cos = Math.cos(rad);
+      var cls = 'card';
+      if (window.innerWidth >= 900) {
+        if (y < 21) cls += ' vb';
+        else if (Math.abs(sin) < 0.707) cls += cos < 0 ? ' sl' : ' sr';
+        else if (sin > 0) cls += ' vb';
+      } else {
+        if (y < 21) cls += ' vb';
+        if (x < 30) cls += ' al';
+        else if (x > 70) cls += ' ar';
+      }
+      s.card.className = cls;
+    });
+  }
+
+  layout();
+  window.addEventListener('resize', layout);
+  window.addEventListener('load', layout);
+
+  document.addEventListener('click', function () {
+    if (opened) {
+      opened.classList.remove('open');
+      opened.parentNode.style.zIndex = '';
+      opened = null;
+    }
+  });
+})();
+</script>
+</body>
+</html>

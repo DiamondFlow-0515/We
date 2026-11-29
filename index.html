@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>We</title>
+<link rel="icon" href="data:,">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #1b1b1b;
+    --ink-2: #6f6f6f;
+    --ink-3: #a8a8a8;
+    --line: #ececea;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- nav ---------- */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(20px, 4.5vw, 52px);
+    background: rgba(255, 255, 255, 0.84);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--line);
+    z-index: 100;
+  }
+
+  .brand {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .2em;
+    color: #111;
+    text-decoration: none;
+    padding-right: 2px;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.4vw, 34px);
+  }
+
+  .links a {
+    position: relative;
+    font-size: 14px;
+    letter-spacing: .04em;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 3px 0;
+    transition: color .25s ease;
+  }
+
+  .links a:hover { color: #111; }
+
+  .links a.active { color: #111; }
+
+  .links a.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: #111;
+  }
+
+  @media (max-width: 640px) {
+    .nav { height: 58px; }
+    .links { gap: 13px; }
+    .links a { font-size: 12.5px; }
+    .brand { font-size: 14px; letter-spacing: .16em; }
+  }
+
+  /* ---------- home ---------- */
+  .home {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 3.2vh, 34px);
+    padding: 96px 24px 78px;
+    text-align: center;
+  }
+
+  .line {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 1.15s ease, transform 1.15s cubic-bezier(.2, .7, .2, 1);
+    max-width: 100%;
+  }
+
+  .line.in { opacity: 1; transform: none; }
+
+  .line1 {
+    font-size: clamp(19px, 2.2vw, 32px);
+    font-weight: 300;
+    letter-spacing: .1em;
+    color: #191919;
+    line-height: 1.7;
+  }
+
+  .line2 {
+    font-size: clamp(11px, 1.2vw, 17.5px);
+    font-weight: 300;
+    letter-spacing: .07em;
+    color: #9a9a9a;
+    line-height: 1.9;
+  }
+
+  .num {
+    display: inline-block;
+    white-space: nowrap;
+    color: #404040;
+    letter-spacing: .025em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    transition: color .8s ease;
+  }
+
+  .num.settled { color: #1f1f1f; }
+
+  /* 底部一枚极淡的落款 */
+  .foot {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: 26px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: .34em;
+    color: #dcdcdc;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="nav">
+    <a class="brand" href="index.html">We</a>
+    <nav class="links">
+      <a href="index.html" class="active">Home</a>
+      <a href="members.html">Members</a>
+      <a href="story.html">Our Story</a>
+    </nav>
+  </header>
+
+  <main class="home">
+    <p class="line line1" id="l1">两个人相遇的概率是0.00487%</p>
+    <p class="line line2" id="l2">七个人相遇的概率即为<span class="num" id="num">0.<span id="frac">00487</span>%</span></p>
+  </main>
+
+  <div class="foot">WE</div>
+
+<script>
+(function () {
+  var FINAL = "00000000000000000000000132";
+  var START = "00487";
+  var fracEl = document.getElementById("frac");
+  var numEl  = document.getElementById("num");
+  var l1     = document.getElementById("l1");
+  var l2     = document.getElementById("l2");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var chars = START.split("");
+  var locked = 0;
+  var tA = null, tB = null, tC = null;
+
+  function render() { fracEl.textContent = chars.join(""); }
+  function randDigit() { return String(Math.floor(Math.random() * 10)); }
+
+  if (reduce) {
+    chars = FINAL.split("");
+    render();
+    l1.classList.add("in");
+    l2.classList.add("in");
+    numEl.classList.add("settled");
+    return;
+  }
+
+  /* 1. 第一行浮现 */
+  setTimeout(function () { l1.classList.add("in"); }, 140);
+
+  /* 2. 第二行浮现，数字从 0.00487% 开始 */
+  setTimeout(function () {
+    l2.classList.add("in");
+    render();
+  }, 780);
+
+  /* 3. 数字开始滚动闪烁 */
+  setTimeout(function () {
+    tA = setInterval(function () {
+      for (var i = locked; i < chars.length; i++) {
+        if (Math.random() < 0.6) chars[i] = randDigit();
+      }
+      render();
+    }, 55);
+  }, 1120);
+
+  /* 4. 小数点后不断涌入新的 0，数字越来越长 */
+  var NEED = FINAL.length - START.length;   /* 21 */
+  var inserted = 0;
+  setTimeout(function () {
+    tB = setInterval(function () {
+      if (inserted >= NEED) { clearInterval(tB); tB = null; return; }
+      chars.unshift("0");
+      inserted++;
+      for (var i = 0; i < chars.length; i++) chars[i] = randDigit();
+      render();
+    }, 30);
+  }, 1380);
+
+  /* 5. 从左到右逐位定性，最终停下 */
+  var lockStart = 1380 + NEED * 30 + 320;
+  setTimeout(function () {
+    var i = 0;
+    tC = setInterval(function () {
+      if (i >= chars.length) {
+        clearInterval(tC); tC = null;
+        if (tA) { clearInterval(tA); tA = null; }
+        render();
+        numEl.classList.add("settled");
+        return;
+      }
+      chars[i] = FINAL.charAt(i);
+      locked = i + 1;
+      render();
+      i++;
+    }, 20);
+  }, lockStart);
+})();
+</script>
+</body>
+</html>
