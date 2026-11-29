@@ -111,32 +111,43 @@
   .line.in { opacity: 1; transform: none; }
 
   .line1 {
-    font-size: clamp(19px, 2.2vw, 32px);
+    font-size: clamp(11.5px, 1.3vw, 19px);
     font-weight: 300;
     letter-spacing: .1em;
-    color: #191919;
+    color: #a2a2a0;
     line-height: 1.7;
   }
 
   .line2 {
-    font-size: clamp(11px, 1.2vw, 17.5px);
+    font-size: clamp(14px, 1.85vw, 24px);
     font-weight: 300;
-    letter-spacing: .07em;
-    color: #9a9a9a;
-    line-height: 1.9;
+    letter-spacing: .06em;
+    color: #1a1a1a;
+    line-height: 1.8;
   }
 
   .num {
     display: inline-block;
     white-space: nowrap;
-    color: #404040;
-    letter-spacing: .025em;
+    color: #363636;
+    letter-spacing: .02em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
-    transition: color .8s ease;
+    transition: color 1s ease;
   }
 
-  .num.settled { color: #1f1f1f; }
+  .num.settled { color: #0d0d0d; }
+
+  /* 收尾的一句 */
+  .line3 {
+    margin-top: clamp(12px, 2.6vh, 28px);
+    font-size: clamp(9.5px, .82vw, 12px);
+    font-weight: 400;
+    letter-spacing: .34em;
+    text-indent: .34em;
+    color: #b3b3b1;
+    line-height: 1.6;
+  }
 
   /* 底部一枚极淡的落款 */
   .foot {
@@ -154,6 +165,7 @@
     .line { transition: none; }
   }
 </style>
+<noscript><style>.line { opacity: 1; transform: none; }</style></noscript>
 </head>
 <body>
 
@@ -169,6 +181,7 @@
   <main class="home">
     <p class="line line1" id="l1">两个人相遇的概率是0.00487%</p>
     <p class="line line2" id="l2">七个人相遇的概率即为<span class="num" id="num">0.<span id="frac">00487</span>%</span></p>
+    <p class="line line3" id="l3">Our Story Will Never End!</p>
   </main>
 
   <div class="foot">WE</div>
@@ -181,6 +194,7 @@
   var numEl  = document.getElementById("num");
   var l1     = document.getElementById("l1");
   var l2     = document.getElementById("l2");
+  var l3     = document.getElementById("l3");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var chars = START.split("");
@@ -195,6 +209,7 @@
     render();
     l1.classList.add("in");
     l2.classList.add("in");
+    l3.classList.add("in");
     numEl.classList.add("settled");
     return;
   }
@@ -241,6 +256,7 @@
         if (tA) { clearInterval(tA); tA = null; }
         render();
         numEl.classList.add("settled");
+        setTimeout(function () { l3.classList.add("in"); }, 220);
         return;
       }
       chars[i] = FINAL.charAt(i);
